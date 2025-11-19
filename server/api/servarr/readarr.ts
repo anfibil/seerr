@@ -217,9 +217,6 @@ class ReadarrAPI extends ServarrBase<{ bookId: number }> {
             ...edition,
             monitored: edition.foreignEditionId === book.foreignEditionId,
           })),
-          addOptions: {
-            searchForNewBook: options.searchNow,
-          },
         });
         const data = response.data;
 
@@ -256,6 +253,9 @@ class ReadarrAPI extends ServarrBase<{ bookId: number }> {
           'Book is already monitored in Readarr. Skipping add and returning success',
           { label: 'Readarr' }
         );
+        if (options.searchNow) {
+          this.searchBook(book.id);
+        }
         return book;
       }
 
@@ -263,7 +263,7 @@ class ReadarrAPI extends ServarrBase<{ bookId: number }> {
         authorId: 0,
         foreignBookId: book.foreignBookId,
         monitored: true,
-        anyEditionOk: false,
+        anyEditionOk: true,
         author: {
           authorMetadataId: 0,
           foreignAuthorId: newAuthorId,
@@ -288,9 +288,6 @@ class ReadarrAPI extends ServarrBase<{ bookId: number }> {
           },
         ],
         grabbed: false,
-        addOptions: {
-          searchForNewBook: options.searchNow,
-        },
       });
 
       if (data.id) {
@@ -299,6 +296,10 @@ class ReadarrAPI extends ServarrBase<{ bookId: number }> {
           label: 'Readarr',
           book: data,
         });
+
+        if (options.searchNow) {
+          this.searchBook(data.id);
+        }
       } else {
         logger.error('Failed to add book to Readarr', {
           label: 'Readarr',
