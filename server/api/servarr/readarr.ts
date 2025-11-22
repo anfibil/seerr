@@ -217,6 +217,9 @@ class ReadarrAPI extends ServarrBase<{ bookId: number }> {
             ...edition,
             monitored: edition.foreignEditionId === book.foreignEditionId,
           })),
+          addOptions: {
+            searchForNewBook: options.searchNow,
+          },
         });
         const data = response.data;
 
@@ -263,7 +266,7 @@ class ReadarrAPI extends ServarrBase<{ bookId: number }> {
         authorId: 0,
         foreignBookId: book.foreignBookId,
         monitored: true,
-        anyEditionOk: true,
+        anyEditionOk: false,
         author: {
           authorMetadataId: 0,
           foreignAuthorId: newAuthorId,
@@ -273,7 +276,7 @@ class ReadarrAPI extends ServarrBase<{ bookId: number }> {
           monitorNewItems: 'none',
           tags: options.tags,
           addOptions: {
-            searchForMissingBooks: false,
+            searchForMissingBooks: options.searchNow,
             booksToMonitor: [book.foreignBookId],
           },
           rootFolderPath: options.rootFolderPath,
@@ -288,6 +291,9 @@ class ReadarrAPI extends ServarrBase<{ bookId: number }> {
           },
         ],
         grabbed: false,
+        addOptions: {
+          searchForNewBook: options.searchNow,
+        },
       });
 
       if (data.id) {
